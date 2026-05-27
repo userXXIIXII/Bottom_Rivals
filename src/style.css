@@ -1,0 +1,25 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #101014;
+  font-family: "Bitcount Grid Double", sans-serif;
+  font-weight: 500;
+}
+
+button {
+  font-family: inherit;
+}
+
+#app {
+  min-height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  background: #16161a;
+  overflow: hidden;
+}
+
