@@ -3,7 +3,5 @@
 </script>
 
 <template>
-    <div id="app">
-        <Arena />
-    </div>
+    <Arena />
 </template>

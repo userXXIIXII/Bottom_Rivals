@@ -1,17 +1,17 @@
 <template>
     <div class="fighter-card">
-        <img :src="fighter.image" :alt="fighter.name">
-        <h3>{{ fighter.name }}</h3>
-        <p>Wins: {{ fighter.wins }}</p>
+        <h2>{{ fighter.name }}</h2>
+
+        <p>{{ fighter.wins }} victoire(s)</p>
 
         <button @click="$emit('vote', fighter)">
-            Voter pour {{ fighter.name }}
+        Voter pour {{ fighter.name }}
         </button>
     </div>
-</template>
+    </template>
 
-<script setup>
-defineProps({
+    <script setup>
+    defineProps({
     fighter: {
         type: Object,
         required: true

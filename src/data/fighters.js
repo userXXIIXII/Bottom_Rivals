@@ -1,4 +1,4 @@
-const fighters = [
+export const fighters = [
     {
         id: 1,
         name: "Bruce Wayne",
