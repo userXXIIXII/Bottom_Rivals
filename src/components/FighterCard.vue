@@ -1,5 +1,7 @@
 <template>
     <div class="fighter-card">
+        <img :src="fighter.image" :alt="fighter.name" class="fighter-img" />
+
         <h2>{{ fighter.name }}</h2>
 
         <p>{{ fighter.wins }} victoire(s)</p>
@@ -79,5 +81,16 @@ defineEmits(['vote'])
 
 .fighter-card button:active {
     transform: scale(0.96);
+}
+
+.fighter-img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 18px;
+    margin-bottom: 14px;
+    border: 1px solid rgba(255, 51, 85, 0.7);
+    box-shadow: 0 0 22px rgba(255, 51, 85, 0.45);
 }
 </style>
