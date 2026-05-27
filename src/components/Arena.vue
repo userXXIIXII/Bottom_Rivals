@@ -1,9 +1,10 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import FighterCard from './FighterCard.vue'
 import ScoreBoard from './ScoreBoard.vue'
 import { fighters as fightersData } from '../data/fighters.js'
 import arenaBg from '../assets/Arene.png'
+import fightTheme from '../assets/audio/bottom_rivals_fight_theme.wav'
 
 const fighters = ref([...fightersData])
 
@@ -16,13 +17,36 @@ const gameOver = ref(false)
 const lastWinner = ref(null)
 const finalWinner = ref(null)
 
-// Mémoire des duels déjà gagnés
-// Exemple : defeatedBy[1] = [2, 4]
-// veut dire : le joueur 1 a déjà battu les joueurs 2 et 4
 const defeatedBy = ref({})
+
+const audio = new Audio(fightTheme)
+audio.loop = true
+audio.volume = 0.35
 
 const ranking = computed(() => {
   return [...fighters.value].sort((a, b) => b.wins - a.wins)
+})
+
+function startMusic() {
+  audio.play().catch(error => {
+    console.log("Le navigateur bloque l'autoplay jusqu'au premier clic :", error)
+  })
+
+  window.removeEventListener('click', startMusic)
+  window.removeEventListener('touchstart', startMusic)
+}
+
+onMounted(() => {
+  startMusic()
+
+  window.addEventListener('click', startMusic)
+  window.addEventListener('touchstart', startMusic)
+})
+
+onBeforeUnmount(() => {
+  audio.pause()
+  window.removeEventListener('click', startMusic)
+  window.removeEventListener('touchstart', startMusic)
 })
 
 function getRandomFighters() {
@@ -107,70 +131,68 @@ function restartGame() {
 </script>
 
 <template>
-    <main
-        class="arena"
-        :style="{
-        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.75)), url(${arenaBg})`
-        }"
-    >
-        <section v-if="!gameStarted" class="home-screen">
-        <h1>Bottom Rivals</h1>
+  <main
+    class="arena"
+    :style="{
+      backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.75)), url(${arenaBg})`
+    }"
+  >
+    <section v-if="!gameStarted" class="home-screen">
+      <h1>Bottom Rivals</h1>
 
-        <div class="home-card">
-            <h2>Bienvenue dans le jeu</h2>
+      <div class="home-card">
+        <h2>Bienvenue dans le jeu</h2>
 
-            <p>
-            Deux joueurs s'affrontent en duel. Vote pour celui qui gagne.
-            Le gagnant reste dans l'arène, le perdant est remplacé par un autre rival.
-            </p>
+        <p>
+          Deux joueurs s'affrontent en duel. Vote pour celui qui gagne.
+          Le gagnant reste dans l'arène, le perdant est remplacé par un autre rival.
+        </p>
 
-            <p>
-            Le premier joueur à atteindre 10 victoires remporte la partie.
-            </p>
+        <p>
+          Le premier joueur à atteindre 10 victoires remporte la partie.
+        </p>
 
-            <button @click="startGame">
-            Commencer le jeu
-            </button>
+        <button @click="startGame">
+          Commencer le jeu
+        </button>
+      </div>
+    </section>
+
+    <template v-else>
+      <h1>Bottom Rivals</h1>
+
+      <section v-if="gameOver" class="game-over">
+        <h2>🏆 Victoire finale !</h2>
+
+        <p>
+          {{ finalWinner.name }} gagne le tournoi avec {{ finalWinner.wins }} victoires !
+        </p>
+
+        <ScoreBoard :fighters="ranking" />
+
+        <button @click="restartGame">
+          Recommencer
+        </button>
+      </section>
+
+      <template v-else>
+        <p v-if="lastWinner" class="winner-text">
+          {{ lastWinner }} reste dans l'arène !
+        </p>
+
+        <div class="versus">
+          <FighterCard :fighter="fighter1" @vote="vote" />
+
+          <span class="vs">VS</span>
+
+          <FighterCard :fighter="fighter2" @vote="vote" />
         </div>
-        </section>
-
-        <template v-else>
-        <h1>Bottom Rivals</h1>
-
-        <section v-if="gameOver" class="game-over">
-            <h2>🏆 Victoire finale !</h2>
-
-            <p>
-            {{ finalWinner.name }} gagne le tournoi avec {{ finalWinner.wins }} victoires !
-            </p>
-
-            <ScoreBoard :fighters="ranking" />
-
-            <button @click="restartGame">
-            Recommencer
-            </button>
-        </section>
-
-        <template v-else>
-            <p v-if="lastWinner" class="winner-text">
-            {{ lastWinner }} reste dans l'arène !
-            </p>
-
-            <div class="versus">
-            <FighterCard :fighter="fighter1" @vote="vote" />
-
-            <span class="vs">VS</span>
-
-            <FighterCard :fighter="fighter2" @vote="vote" />
-            </div>
-        </template>
-        </template>
-    </main>
+      </template>
+    </template>
+  </main>
 </template>
 
-
 <style scoped>
-
 .home-screen {
   width: 100%;
   height: 100%;
@@ -232,6 +254,7 @@ function restartGame() {
 .home-card button:active {
   transform: scale(0.96);
 }
+
 .arena {
   height: 100dvh;
   max-height: 100dvh;
@@ -293,6 +316,9 @@ function restartGame() {
   font-weight: 800;
   line-height: 0.85;
   color: #ff3355;
+  text-shadow:
+    0 0 10px #ff3355,
+    0 0 24px rgba(255, 51, 85, 0.9);
   animation: pulseVs 1.3s infinite alternate;
 }
 
@@ -342,6 +368,7 @@ function restartGame() {
   text-transform: uppercase;
   box-shadow: 0 0 16px rgba(255, 51, 85, 0.6);
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .game-over button:active {
